@@ -13,8 +13,13 @@ class Deque:
         count_rows = self.db.count_deque(self.session_id)
         return count_rows == 0
 
-    def push_front(self, node_ptr: int):
-        pass
+    def push_front(self, node: Node):
+        front_row = self.db.select_deque_highest(self.session_id)
+        if front_row is None:
+            _ = self.db.insert_deque(position=0, node_ptr=node.ptr, session_id=self.session_id)
+        else:
+            _ = self.db.insert_deque(position=front_row[1]+1, node_ptr=node.ptr, session_id=self.session_id)
+        return self
 
     def push_back(self, node: Node):
         back_row = self.db.select_deque_lowest(self.session_id)

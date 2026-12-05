@@ -11,7 +11,7 @@ from src.disk_graph.db.database_interface import Edge, database_interface, NodeP
 from .column_type import ColumnType as ColumnType
  
 def dict_factory(cursor: sqlite3.Cursor, row) -> dict[str, str | int]:  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
-    return {col[0]: val for col, val in zip(cursor.description, row)}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+    return {col[0]: val for col, val in zip(cursor.description, row)}  # pyright: ignore[reportUnknownVariableType]
  
 def calculateRowInsertion(columns: list[dict[str, str]], row_data: dict[str, str | int]) -> tuple[str, list[str | int | None]]:
     insert_data: list[str | int | None] = [row_data.get(column['name']) for column in columns]
