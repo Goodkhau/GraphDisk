@@ -112,8 +112,8 @@ class Graph:
         return Node(node_ptr=node_ptr, db=self.db)
 
     def getNode(self, pk: int) -> Node | None:
-        row = self.db.select_node(pk, False)
-        return None if row == None else Node(node_ptr=row[0], db=self.db)
+        node_ptr_row = self.db.select_nodeptr_by_nodepk(pk)
+        return None if node_ptr_row == None else Node(node_ptr=node_ptr_row[0], db=self.db)
 
     @overload
     def getAllNodeValuesByPage(self, page_size: int = 1000, *, use_dict_fact: Literal[False]) -> Generator[tuple[tuple[str | int]], None, None]: ...
@@ -144,6 +144,28 @@ class Graph:
 
             children = front.children()
             for child in children:
+                if visited.has(child):
+                    continue
+                _ = deque.push_back(child)
+            
+            yield front
+    
+    def dfsGenerator(self, root: Node):
+        session_id = str(uuid.uuid4())
+        deque = self.createDeque(session_id)
+        visited = self.createCollection(session_id)
+
+        _ = deque.push_back(root)
+        while not deque.empty():
+            front = deque.pop_back()
+            assert front is not None
+
+            if visited.has(front):
+                continue
+            _ = visited.add(front)
+
+            children = front.children()
+            for child in reversed(children):
                 if visited.has(child):
                     continue
                 _ = deque.push_back(child)

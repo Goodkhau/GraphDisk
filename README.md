@@ -65,7 +65,7 @@ for sentence in sentences:
     words = sentence.split(' ')
     for index in range(len(words)):
         children = curr.children()
-        next_node = next((child for child in (children if children else []) if child.value().get('word') == words[index]), None)
+        next_node = next((child for child in children if child.value().get('word') == words[index]), None)
 
         curr = next_node if next_node else curr.connect(to_node={"word": words[index], "layer": index+1})
 ```

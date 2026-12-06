@@ -11,7 +11,7 @@ from src.disk_graph.db.database_interface import Edge, database_interface, NodeP
 from .column_type import ColumnType as ColumnType
  
 def dict_factory(cursor: sqlite3.Cursor, row) -> dict[str, str | int]:  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
-    return {col[0]: val for col, val in zip(cursor.description, row)}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+    return {col[0]: val for col, val in zip(cursor.description, row)}  # pyright: ignore[reportUnknownVariableType]
  
 def calculateRowInsertion(columns: list[dict[str, str]], row_data: dict[str, str | int]) -> tuple[str, list[str | int | None]]:
     insert_data: list[str | int | None] = [row_data.get(column['name']) for column in columns]
@@ -141,13 +141,27 @@ class Sqlite3Interface(database_interface):
             successful_creation,
             failed_creation
         )
+    
+    @override
+    def select_nodeptr_by_nodepk(self, pk: int | str | bytes) -> tuple[int] | None:
+        with closing(sqlite3.connect(self.database_file)) as conn:
+            return conn.execute(
+                f"""
+                    SELECT ptr.id
+                    FROM node AS node
+                    LEFT JOIN node_ptr AS ptr
+                        ON ptr.node = node.id
+                    WHERE node.id = ?
+                """,
+                (pk,)
+            ).fetchone()
 
     @overload
-    def select_node(self, node_ptr: int, use_dict_fact: Literal[True]) -> dict[str, str | int] | None: ...
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: Literal[True]) -> dict[str, str | int] | None: ...
     @overload
-    def select_node(self, node_ptr: int, use_dict_fact: Literal[False]) -> tuple[int] | None: ...
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: Literal[False]) -> tuple[int] | None: ...
     @override
-    def select_node(self, node_ptr: int, use_dict_fact: bool) -> dict[str, str | int] | tuple[int] | None:
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: bool) -> dict[str, str | int] | tuple[int] | None:
         with closing(sqlite3.connect(self.database_file)) as conn:
             if use_dict_fact:
                 conn.row_factory = dict_factory

@@ -38,14 +38,18 @@ class database_interface(ABC):
     def alter_node_columns(self, new_columns: list[dict[str, str]]) -> tuple[list[str], list[str]]:
         pass
 
-    @overload
-    def select_node(self, node_ptr: int, use_dict_fact: Literal[True]) -> dict[str, str | int] | None: ...
+    @abstractmethod
+    def select_nodeptr_by_nodepk(self, pk: int | str | bytes) -> tuple[int] | None:
+        pass
 
     @overload
-    def select_node(self, node_ptr: int, use_dict_fact: Literal[False]) -> tuple[int] | None: ...
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: Literal[True]) -> dict[str, str | int] | None: ...
+
+    @overload
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: Literal[False]) -> tuple[int] | None: ...
 
     @abstractmethod
-    def select_node(self, node_ptr: int, use_dict_fact: bool) -> dict[str, str | int] | tuple[int] | None:
+    def select_node_by_nodeptr(self, node_ptr: int, use_dict_fact: bool) -> dict[str, str | int] | tuple[int] | None:
         pass
 
     @abstractmethod
