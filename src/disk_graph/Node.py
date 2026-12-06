@@ -14,7 +14,7 @@ class Node:
     @overload
     def value(self, use_dict_fact: Literal[True] = True) -> dict[str, str | int]: ...
     def value(self, use_dict_fact: bool = True) -> dict[str, str | int] | tuple[str | int]:
-        node_row = self._db.select_node(self.ptr, use_dict_fact);
+        node_row = self._db.select_node_by_nodeptr(self.ptr, use_dict_fact);
         if node_row is None:
             raise Exception(f"Failed to get Node from node_ptr: {self.ptr}")
         return node_row
